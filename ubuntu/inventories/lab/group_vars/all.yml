@@ -25,3 +25,5 @@ common_packages:
   - openssh-server
 
 docker_user: shiyas
+
+ubuntu_codename: jammy

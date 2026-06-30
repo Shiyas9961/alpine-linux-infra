@@ -2,6 +2,7 @@
 - name: Setup Ubuntu DevOps VM
   hosts: ubuntu
   become: true
+  gather_facts: false
 
   roles:
     - common
