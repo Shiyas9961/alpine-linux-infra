@@ -1,0 +1,38 @@
+---
+- name: Remove old manually installed kubectl binary
+  file:
+    path: /usr/local/bin/kubectl
+    state: absent
+
+- name: Create apt keyrings directory
+  file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: Download Kubernetes apt key
+  shell: |
+    curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key \
+    | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+  args:
+    creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+- name: Add Kubernetes apt repository
+  copy:
+    dest: /etc/apt/sources.list.d/kubernetes.list
+    content: |
+      deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /
+    mode: "0644"
+
+- name: Update apt cache
+  apt:
+    update_cache: true
+
+- name: Install kubectl
+  apt:
+    name: kubectl
+    state: present
+
+- name: Verify kubectl installation
+  command: /usr/bin/kubectl version --client
+  changed_when: false

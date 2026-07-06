@@ -52,3 +52,9 @@
     name: "{{ docker_user }}"
     groups: docker
     append: true
+
+- name: Add ansible ssh user to docker group
+  user:
+    name: "{{ ansible_automation_user }}"
+    groups: docker
+    append: true

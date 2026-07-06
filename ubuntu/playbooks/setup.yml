@@ -6,4 +6,6 @@
 
   roles:
     - common
-    - docker
+    - cleanup_devtools
+    - k3s
+    - nerdctl

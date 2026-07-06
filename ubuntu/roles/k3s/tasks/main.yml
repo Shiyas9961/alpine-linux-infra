@@ -1,0 +1,60 @@
+---
+- name: Install K3s server
+  shell: |
+    curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--write-kubeconfig-mode=644" sh -
+  args:
+    creates: /usr/local/bin/k3s
+
+- name: Enable and start K3s
+  systemd:
+    name: k3s
+    enabled: true
+    state: started
+
+- name: Wait for K3s node to become ready
+  command: k3s kubectl get nodes
+  register: k3s_nodes
+  retries: 20
+  delay: 6
+  until: "'Ready' in k3s_nodes.stdout"
+  changed_when: false
+
+- name: Create kube config directory for docker user
+  file:
+    path: "/home/{{ docker_user }}/.kube"
+    state: directory
+    owner: "{{ docker_user }}"
+    group: "{{ docker_user }}"
+    mode: "0755"
+
+- name: Copy K3s kubeconfig to docker user
+  copy:
+    src: /etc/rancher/k3s/k3s.yaml
+    dest: "/home/{{ docker_user }}/.kube/config"
+    remote_src: true
+    owner: "{{ docker_user }}"
+    group: "{{ docker_user }}"
+    mode: "0600"
+
+- name: Install kubectl symlink
+  file:
+    src: /usr/local/bin/k3s
+    dest: /usr/local/bin/kubectl
+    state: link
+
+- name: Verify kubectl
+  command: kubectl get nodes
+  changed_when: false
+
+- name: Install nerdctl
+  shell: |
+    VERSION="2.0.3"
+    curl -L "https://github.com/containerd/nerdctl/releases/download/v${VERSION}/nerdctl-${VERSION}-linux-amd64.tar.gz" -o /tmp/nerdctl.tar.gz
+    tar -C /usr/local/bin -xzf /tmp/nerdctl.tar.gz nerdctl
+    rm -f /tmp/nerdctl.tar.gz
+  args:
+    creates: /usr/local/bin/nerdctl
+
+- name: Verify nerdctl
+  command: nerdctl --version
+  changed_when: false

@@ -1,0 +1,39 @@
+---
+- name: Install Kind
+  get_url:
+    url: https://kind.sigs.k8s.io/dl/v0.23.0/kind-linux-amd64
+    dest: /usr/local/bin/kind
+    mode: '0755'
+
+- name: Verify kind installation
+  command: kind version
+  changed_when: false
+  register: kind_version
+
+- name: Display Kind version
+  debug:
+    msg: "Kind version: {{ kind_version.stdout }}"
+
+- name: Create .kube directory
+  file:
+    path: "/home/{{ docker_user }}/.kube"
+    state: directory
+    owner: "{{ docker_user }}"
+    group: "{{ docker_user }}"
+    mode: "0755"
+
+- name: Check if kind cluster exists
+  become: false
+  command: kind get clusters
+  register: kind_clusters
+  changed_when: false
+  failed_when: false
+  environment:
+    HOME: "/home/{{ docker_user }}"
+
+- name: Create kind cluster
+  become: false
+  command: kind create cluster --name devops-lab
+  when: "'devops-lab' not in kind_clusters.stdout"
+  environment:
+    HOME: "/home/{{ docker_user }}"

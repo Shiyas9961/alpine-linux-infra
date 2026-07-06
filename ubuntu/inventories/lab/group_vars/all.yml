@@ -24,6 +24,26 @@ common_packages:
   - apt-transport-https
   - openssh-server
 
+cleanup_packages:
+  - docker-ce
+  - docker-ce-cli
+  - docker-buildx-plugin
+  - docker-compose-plugin
+  - docker.io
+  - docker
+  - containerd.io
+  - containerd
+  - runc
+  - kubectl
+  - apt-transport-https
+  - software-properties-common
+  - lsb-release
+  - nano
+  - net-tools
+  - traceroute
+  - tcpdump
+
 docker_user: shiyas
+ansible_automation_user: ansible
 
 ubuntu_codename: jammy
